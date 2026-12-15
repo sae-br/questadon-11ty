@@ -1,0 +1,383 @@
+---
+permalink: /market/index.html
+eleventyExcludeFromCollections: true
+eleventyComputed:
+  title: "{{ market.title }}"
+---
+{# The Holiday Bazaar page: the one destination of the QR code on the table
+   cards (via /r/market/, market-qr.njk). Temporary and unlisted: not in the
+   nav, the sitemap or collections, and noindex.
+
+   The welcome comes first; every other section follows the order of the
+   keys in _data/market.js. The Potions and one-shot sections link to their
+   checkboxes in the form.
+
+   Almost everyone opens it on a phone, standing up, on venue wifi, so it's a
+   standalone page like final-light-quickstart.njk: inline CSS with the site
+   palette, no nav/footer/site stylesheet, one font, two small images, and
+   one small script that only upgrades the form.
+
+   All content lives in _data/market.js. #}
+{% set m = market %}
+{% set storyforgeUtm = m.buy.utm %}
+{# A placeholder marker: visible on local builds and deploy previews so a
+   missing value is obvious, absent in production. #}
+{% macro todo(what) %}{% if not site.isProduction %}<span class="todo">TODO: {{ what }}</span>{% endif %}{% endmacro %}
+{# Append a query string to a URL that may already have one. #}
+{% macro withQuery(url, query) %}{{ url }}{% if "?" in url %}&amp;{% else %}?{% endif %}{{ query }}{% endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ title }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="{{ m.description }}">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#08100a">
+  <link rel="preload" href="/assets/fonts/general-sans-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <style>
+    @font-face {
+      font-family: 'General Sans';
+      src: url('/assets/fonts/general-sans-variable.woff2') format('woff2'),
+           url('/assets/fonts/general-sans-variable.woff') format('woff');
+      font-weight: 200 700;
+      font-display: swap;
+    }
+
+    /* Palette from styles.css, plus Final Light's red (from its product
+       page) as the accent. The red is for rules, borders and small text only:
+       white text on it is under 4.5:1, so buttons stay the site's deep pink. */
+    :root {
+      --ink: #08100a;
+      --raised: #0d1710;
+      --cream: #f0f0df;
+      --muted: rgba(240, 240, 223, 0.78);
+      --faint: rgba(240, 240, 223, 0.62);
+      --line: rgba(240, 240, 223, 0.14);
+      --pink-deep: #D1145F;   /* white text on it: 5.3:1 */
+      --pink-deeper: #b80f52;
+      --lime: #E6FF7C;
+      --fl: #e2463c;          /* Final Light red: 4.6:1 on --ink */
+      --radius-sm: 3px;
+      --radius-md: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: 'General Sans', system-ui, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.55;
+    }
+
+    a { color: var(--cream); text-decoration-color: var(--fl); text-underline-offset: 0.18em; }
+    a:hover { color: var(--fl); }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--cream);
+      outline-offset: 3px;
+    }
+
+    .page { max-width: 34rem; margin: 0 auto; padding: 1.5rem 1.125rem 3rem; }
+
+    h1, h2 { line-height: 1.15; font-weight: 600; margin: 0 0 0.5rem; }
+    h1 { font-size: clamp(1.75rem, 7.5vw, 2.25rem); }
+    h2 { font-size: clamp(1.4rem, 5.5vw, 1.65rem); }
+    p { margin: 0 0 0.75rem; }
+
+    .eyebrow {
+      margin: 0 0 0.4rem;
+      color: var(--fl);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ---------- Welcome ---------- */
+    .welcome { padding-bottom: 1.5rem; }
+    .welcome__logo { display: block; width: 11rem; height: auto; margin: 0 0 1.5rem; }
+    .welcome__tagline { color: var(--muted); font-size: 1.125rem; }
+    .welcome__event { color: var(--faint); font-size: 0.9375rem; margin: 0; }
+
+    /* ---------- Sections ---------- */
+    .section { padding: 2rem 0; border-top: 1px solid var(--line); }
+    .section > :last-child { margin-bottom: 0; }
+
+    /* The signup is the main event: a raised box with a red top rule. */
+    .signup {
+      margin: 0.5rem -0.25rem 2rem;
+      scroll-margin-top: 1rem;
+      padding: 1.5rem 1.25rem;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--fl);
+      border-radius: var(--radius-md);
+      background: var(--raised);
+    }
+    .signup__logo { display: block; width: 9rem; margin: 0 0 1rem; }
+    .signup__logo img { display: block; width: 100%; height: auto; }
+
+    /* ---------- Form ---------- */
+    .field { margin: 1rem 0 0; }
+    .field label { display: block; margin-bottom: 0.35rem; font-weight: 600; font-size: 0.9375rem; }
+    .field input {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--faint);
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: var(--cream);
+      font: inherit;
+      font-size: 1rem;   /* 16px+ stops iOS zooming in on focus */
+    }
+    .field input:focus { border-color: var(--cream); box-shadow: 0 0 0 3px var(--line); outline: none; }
+    .field input:-webkit-autofill {
+      -webkit-text-fill-color: var(--cream);
+      -webkit-box-shadow: 0 0 0 1000px var(--ink) inset;
+      caret-color: var(--cream);
+    }
+
+    .interests { margin: 1.25rem 0 0; padding: 0; border: 0; }
+    .interests legend { padding: 0; margin-bottom: 0.25rem; font-weight: 600; font-size: 0.9375rem; }
+
+    /* Each row is a full-width tap target, at least 48px tall. */
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 48px;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      scroll-margin-top: 6rem;
+    }
+    .check:last-child { border-bottom: 0; }
+    .check input {
+      flex: 0 0 auto;
+      width: 1.5rem;
+      height: 1.5rem;
+      margin: 0;
+      accent-color: var(--fl);
+      cursor: pointer;
+    }
+    /* Flash the row a fallback link points at, so it's easy to spot. */
+    .check:target, .check.is-flagged { background: rgba(226, 70, 60, 0.14); border-radius: var(--radius-sm); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      width: 100%;
+      min-height: 52px;
+      padding: 0.7rem 1.25rem;
+      border: 1px solid var(--pink-deep);
+      border-radius: var(--radius-sm);
+      background: var(--pink-deep);
+      color: #fff;
+      font: inherit;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--pink-deeper); border-color: var(--pink-deeper); color: #fff; }
+    .btn:disabled { opacity: 0.65; cursor: default; }
+    .btn--ghost { background: transparent; border-color: rgba(240, 240, 223, 0.5); color: var(--cream); }
+    .btn--ghost:hover { background: rgba(240, 240, 223, 0.08); border-color: var(--cream); color: var(--cream); }
+    .btn + .btn { margin-top: 0.625rem; }
+    .signup .btn { margin-top: 1.25rem; }
+
+    .status { margin: 0.75rem 0 0; font-weight: 600; }
+    .status:empty { margin: 0; }
+    .status.is-error { color: #ff8a80; }   /* 8:1 on --raised */
+
+    .consent { margin: 1rem 0 0; padding: 0; list-style: none; color: var(--faint); font-size: 0.875rem; }
+    .consent li + li { margin-top: 0.35rem; }
+
+    /* Honeypot: off-screen rather than display:none, which some bots skip. */
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .captcha:not(:empty) { margin-top: 0.75rem; }
+
+    .success:focus { outline: none; }
+    .success h2 { color: var(--lime); }
+
+    /* ---------- Other sections ---------- */
+    .note {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-left: 3px solid var(--fl);
+      background: rgba(240, 240, 223, 0.04);
+      color: var(--muted);
+    }
+    .muted { color: var(--muted); }
+
+    .follow { margin: 0; padding: 0; list-style: none; }
+    .follow a {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--line);
+      font-weight: 600;
+    }
+    .follow li:last-child a { border-bottom: 0; }
+
+    .foot { padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--faint); font-size: 0.875rem; }
+    .foot a { color: var(--faint); display: inline-block; padding: 0.6rem 0; }
+
+    .todo {
+      display: inline-block;
+      padding: 0.1rem 0.4rem;
+      border: 1px dashed var(--pink-deep);
+      color: #ff7fb0;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
+    }
+  </style>
+  {% include "analytics.njk" %}
+</head>
+<body>
+<main class="page">
+
+  {# Welcome #}
+  <header class="welcome">
+    <img class="welcome__logo" src="/assets/questadon-logo-wide-white.png" alt="Questadon" width="1000" height="121">
+    <h1>{{ m.welcome.heading }}</h1>
+    <p class="welcome__tagline">{{ m.welcome.tagline }}</p>
+    <p class="welcome__event">{{ m.event.name }} · {{ m.event.venue }}, {{ m.event.city }} · {{ m.event.date }}{% if m.event.time %}, {{ m.event.time }}{% endif %}</p>
+  </header>
+
+  {# The sections, in the order they appear in _data/market.js: move a
+     block there to move it here. Keys that aren't sections (event, title,
+     description, welcome) are skipped. asyncEach rather than for, because
+     the signup's logo is an async shortcode. #}
+  {% asyncEach key, _section in m %}
+  {% if key == "buy" %}
+    {# Buy Final Light #}
+    <section class="section" id="buy" aria-labelledby="buy-heading">
+      <p class="eyebrow">Shop Now</p>
+      <h2 id="buy-heading">{{ m.buy.heading }}</h2>
+      <p class="muted">{{ m.buy.blurbHtml | safe }}</p>
+      {% for link in m.buy.links %}
+        {% if link.url %}
+        <a class="btn" href="{{ withQuery(link.url, storyforgeUtm) }}" data-outbound="storyforge" target="_blank" rel="noopener">{{ link.label }} <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        {% else %}
+        <p>{{ todo("StoryForge URL for “" + link.label + "”") }}</p>
+        {% endif %}
+      {% endfor %}
+      <p class="note">{{ m.buy.noteHtml | safe }}</p>
+    </section>
+  {% elif key == "potions" %}
+    {# Potions book #}
+    <section class="section" id="potions" aria-labelledby="potions-heading">
+      <p class="eyebrow">New Project</p>
+      <h2 id="potions-heading">{{ m.potions.heading }}</h2>
+      <p class="muted">{{ m.potions.blurbHtml | safe }}</p>
+      {% if m.potions.prelaunchLive and m.potions.prelaunchUrl %}
+        <a class="btn" href="{{ withQuery(m.potions.prelaunchUrl, 'ref=' + m.potions.kickstarterRef) }}" data-outbound="kickstarter" rel="noopener">{{ m.potions.button }} <span aria-hidden="true">↗</span></a>
+      {% else %}
+        {% if m.potions.prelaunchLive %}<p>{{ todo("prelaunchLive is on but prelaunchUrl is empty") }}</p>{% endif %}
+        <p><a href="#interest-potions-row" data-flag="interest-potions">{{ m.potions.fallbackHtml | safe }}</a></p>
+      {% endif %}
+    </section>
+  {% elif key == "oneshot" %}
+    {# One-shots at Ravenwood: interest only, via the form's checkbox. #}
+    <section class="section" id="oneshot" aria-labelledby="oneshot-heading">
+      <p class="eyebrow">Come Play</p>
+      <h2 id="oneshot-heading">{{ m.oneshot.heading }}</h2>
+      <p class="muted">{{ m.oneshot.introHtml | safe }}</p>
+      <p><a href="#interest-oneshot-row" data-flag="interest-oneshot">{{ m.oneshot.linkHtml | safe }}</a></p>
+    </section>
+  {% elif key == "follow" %}
+    {# Follow along #}
+    <section class="section" id="follow" aria-labelledby="follow-heading">
+      <h2 id="follow-heading">{{ m.follow.heading }}</h2>
+      <ul class="follow">
+        <li><a href="{{ m.follow.instagram.url }}" rel="noopener">Instagram: {{ m.follow.instagram.handle }}</a></li>
+        <li><a href="{{ m.follow.discordUrl or site.discordUrl }}" rel="noopener">{{ m.follow.discordLabel }}</a></li>
+      </ul>
+    </section>
+  {% elif key == "signup" %}
+    {# Signup #}
+    <section class="signup" id="signup" aria-labelledby="signup-heading">
+      <div class="signup__logo">{% smallImage "./assets/final-light-logo-web.png", "Final Light", 144 %}</div>
+      <div class="signup__body">
+        <h2 id="signup-heading">{{ m.signup.heading }}</h2>
+        <p class="muted">{{ m.signup.introHtml | safe }}</p>
+
+        {# Works without JS as a plain form post (the function replies with a
+           small HTML page); market-signup.js upgrades it to an inline reply. #}
+        <form class="market-signup" method="post" action="/api/subscribe" novalidate>
+          <input type="hidden" name="source" value="market">
+
+          <div class="field">
+            <label for="m-name">Name</label>
+            <input id="m-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="100">
+          </div>
+          <div class="field">
+            <label for="m-email">Email</label>
+            <input id="m-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required>
+          </div>
+
+          <fieldset class="interests">
+            <legend>{{ m.signup.legend }}</legend>
+            {% for item in m.signup.interests %}
+            <label class="check" id="{{ item.id }}-row" for="{{ item.id }}">
+              <input type="checkbox" id="{{ item.id }}" name="interest" value="{{ item.interest }}"{% if item.checked %} checked{% endif %}>
+              <span>{{ item.label | safe }}</span>
+            </label>
+            {% endfor %}
+          </fieldset>
+
+          {# Honeypot: hidden from people, catnip to bots. #}
+          <div class="hp" aria-hidden="true">
+            <label for="m-company">Company</label>
+            <input id="m-company" name="company" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          {% if site.turnstileSiteKey %}<div class="cf-turnstile captcha" data-sitekey="{{ site.turnstileSiteKey }}" data-appearance="interaction-only" data-action="market"></div>{% endif %}
+
+          <button class="btn" type="submit">{{ m.signup.button }}</button>
+          <p class="status" role="status" aria-live="polite"></p>
+
+          <ul class="consent">
+            {% for line in m.signup.consentHtml %}<li>{{ line | safe }}</li>{% endfor %}
+          </ul>
+        </form>
+
+        {# Shown in place of the form after a successful signup. #}
+        <div class="success" tabindex="-1" hidden>
+          <h2>{{ m.signup.successHeading }}</h2>
+          <p class="success__message"></p>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+  {% endeach %}
+
+  <footer class="foot">
+    <a href="/">questadon.com</a> · <a href="/privacy/">Privacy</a>
+  </footer>
+</main>
+
+<script src="/assets/market-signup.js" defer></script>
+</body>
+</html>

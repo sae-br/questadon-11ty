@@ -17,6 +17,7 @@ Each short URL page logs a GA4 event, then forwards the visitor after half a sec
 | `adventure-walls-qr` | `https://questadon.com/r/syzne5fqbm/` | `/final-light/adventures/walls-syzne5fqbm/` | *The Walls Around Us* zine | [`_data/adventures.js`](../../_data/adventures.js) |
 | `adventure-terminal-qr` | `https://questadon.com/r/779sewx5mr/` | `/final-light/adventures/terminal-779sewx5mr/` | *Terminal Departure* zine | [`_data/adventures.js`](../../_data/adventures.js) |
 | `adventure-home-qr` | `https://questadon.com/r/cuhrfghfnq/` | `/final-light/adventures/home-cuhrfghfnq/` | *No Place Like Home* zine | [`_data/adventures.js`](../../_data/adventures.js) |
+| `market-holiday-bazaar-qr` | `https://questadon.com/r/market/` | `/market/` (temporary, unlisted) | Table cards, TTRPG Holiday Bazaar at Ravenwood, Dec 19 2026 | [`market-qr.njk`](../../market-qr.njk); page content in [`_data/market.js`](../../_data/market.js) |
 
 The adventure short URLs come from [`adventure-qr.njk`](../../adventure-qr.njk) and the pages from [`adventure-resources.njk`](../../adventure-resources.njk), one of each per entry in `_data/adventures.js`. The random codes in those URLs are printed, so never change them once a zine has gone to print.
 
@@ -47,6 +48,7 @@ Every short URL page sends a `qr_code_scan` event. Tell the codes apart with the
 | Core book | `book` | `utm_source=book&utm_medium=qr&utm_campaign=final-light` |
 | Discord | `discord-fl` | none (Discord ignores them, so the event is the only record) |
 | Adventures | `adventure-maid`, `adventure-walls`, `adventure-terminal`, `adventure-home` | `utm_source=adventure&utm_medium=qr&utm_campaign=<label>` |
+| Holiday Bazaar cards | `holiday-bazaar-2026` | `utm_source=holiday-bazaar&utm_medium=qr&utm_campaign=market-2026` |
 
 ### Downloads
 
@@ -61,6 +63,10 @@ On adventure pages, the "Download all maps" button also sends `resource_download
 
 GA4's built-in `file_download` event also fires on these clicks. Use `resource_download` for counts.
 
+### Holiday Bazaar page
+
+`/market/` sends `market_signup` on a successful signup, with `signup_state`, `interests` (e.g. `quickstart,draw`), `interest_count`, and `interest_draw` / `interest_quickstart` / `interest_potions` / `interest_oneshot` (`yes`/`no`). Its StoryForge and Kickstarter buttons send `market_outbound_click` with `destination`.
+
 ### GA4 setup
 
 Event parameters only show up in reports once they're registered as custom dimensions (event scope) under **Admin → Custom definitions**:
@@ -68,6 +74,7 @@ Event parameters only show up in reports once they're registered as custom dimen
 - `qr_code`
 - `file_name`
 - `adventure`
+- `interests`, `interest_draw`, `interest_quickstart`, `interest_potions`, `interest_oneshot`, `signup_state`, `destination` (Holiday Bazaar page)
 
 ## Adding a new QR code
 

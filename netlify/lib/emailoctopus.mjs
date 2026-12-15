@@ -29,6 +29,17 @@ export const PENDING_TAG = "Final Light QS unconfirmed";
  *  away, even while a contact is still pending. Must match EmailOctopus. */
 export const RELEASE_TAG = "Final Light Notify Release";
 
+/** Interests from the Holiday Bazaar page (/market/). Like RELEASE_TAG, nothing
+ *  automated listens for these, so they go on straight away. Each must match
+ *  its EmailOctopus tag exactly if a segment or automation is built on it. */
+export const POTIONS_TAG = "Potions Updates";
+export const ONESHOT_TAG = "Ravenwood One-Shot Interest";
+export const DRAW_TAG = "Holiday Bazaar 2026 Draw";
+
+/** Goes on every signup from /market/, whatever was ticked, so the market's
+ *  signups can be found as one group. */
+export const MARKET_SOURCE_TAG = "holiday-bazaar-2026";
+
 /** Trimmed: a stray newline in a dashboard env var makes a malformed Bearer
  *  header (401) or a %0A in a list URL (400), both surfacing as the same 502. */
 export function env(name) {

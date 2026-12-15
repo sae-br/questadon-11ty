@@ -1,8 +1,13 @@
 /**
- * Final Light signups: the Quick Start, and "notify me at release".
+ * Signups: the Final Light Quick Start, "notify me at release", and the
+ * Holiday Bazaar page (/market/), which can ask for several things at once.
  *
- * The form says which with `interest` (see INTERESTS below). The Quick Start
- * is the default, so a form that sends nothing behaves exactly as before.
+ * A form says what it's for with `interest` (see INTERESTS below), or with
+ * `interests`, a list, to ask for several in one go. The Quick Start is the
+ * default, so a form that sends nothing behaves exactly as before. A form can
+ * also name a `source` (see SOURCES): its tag goes on every signup from it,
+ * whatever was ticked. Tags only ever come from these two tables, never
+ * straight from the request.
  *
  * Quick Start:
  *
@@ -31,7 +36,18 @@
 
 import { createHash } from "node:crypto";
 
-import { TAG, PENDING_TAG, RELEASE_TAG, env, eo, statusOf } from "../lib/emailoctopus.mjs";
+import {
+  TAG,
+  PENDING_TAG,
+  RELEASE_TAG,
+  POTIONS_TAG,
+  ONESHOT_TAG,
+  DRAW_TAG,
+  MARKET_SOURCE_TAG,
+  env,
+  eo,
+  statusOf,
+} from "../lib/emailoctopus.mjs";
 
 // What a signup is for, and the tag it gets. `pendingTag` is only for tags an
 // automation listens to: those must wait for double opt-in (see the header
@@ -39,9 +55,21 @@ import { TAG, PENDING_TAG, RELEASE_TAG, env, eo, statusOf } from "../lib/emailoc
 const INTERESTS = {
   quickstart: { tag: TAG, pendingTag: PENDING_TAG },
   release: { tag: RELEASE_TAG },
+  potions: { tag: POTIONS_TAG },
+  oneshot: { tag: ONESHOT_TAG },
+  draw: { tag: DRAW_TAG },
+};
+
+// Where a signup came from: its tag, and where the no-JS reply page links
+// back to. A request with no source is one of the Final Light forms.
+const SOURCES = {
+  market: { tag: MARKET_SOURCE_TAG, page: "/market/", heading: "Questadon" },
 };
 
 const SIGNUP_PAGE = "/projects/final-light-ttrpg/";
+
+// EmailOctopus's built-in first-name field.
+const NAME_FIELD = "FirstName";
 
 // The list's double opt-in setting effectively never changes, so remember it
 // for the life of the container instead of looking it up on every submit.
@@ -54,7 +82,9 @@ export const config = {
   // hammering from one address. Distributed bots get past it, which is what
   // the Turnstile check below is for.
   rateLimit: {
-    windowLimit: 5,
+    // 20 rather than 5: at an in-person event everyone on the venue's wifi
+    // can share one public IP, and a busy table can easily send five a minute.
+    windowLimit: 20,
     windowSize: 60,
     aggregateBy: ["ip", "domain"],
   },
@@ -89,17 +119,29 @@ export default async (req) => {
   // Honeypot. Bots fill in every field they can find, so a value here means we
   // report success without touching the list - a real error would invite a retry.
   if (submission.company) {
-    return respond(wantsHtml, { ok: true, state: "created", pending: false });
+    return respond(wantsHtml, { ok: true, state: "created", pending: false, source: submission.source });
   }
 
-  const interest = submission.interest || "quickstart";
-  if (!INTERESTS[interest]) {
+  const source = submission.source ? SOURCES[submission.source] : null;
+  if (submission.source && !source) {
     return respond(wantsHtml, { error: "Invalid request." }, 400);
   }
 
+  // A form with a source may send no interests at all (just "add me to the
+  // list"); the Final Light forms fall back to the Quick Start as before.
+  const interests = submission.interests.length
+    ? [...new Set(submission.interests)]
+    : source
+      ? []
+      : ["quickstart"];
+  if (interests.some((name) => !INTERESTS[name])) {
+    return respond(wantsHtml, { error: "Invalid request." }, 400);
+  }
+  const meta = { interest: interests[0] || "", interests, source: submission.source };
+
   const email = submission.email;
   if (!isEmailAddress(email)) {
-    return respond(wantsHtml, { error: "Please enter a valid email address." }, 400);
+    return respond(wantsHtml, { error: "Please enter a valid email address.", ...meta }, 400);
   }
 
   // Bot check. Off until TURNSTILE_SECRET_KEY is set, so deploying this before
@@ -112,22 +154,40 @@ export default async (req) => {
     if (!human) {
       return respond(
         wantsHtml,
-        { error: "Couldn't confirm you're not a bot. Please reload the page and try again." },
+        { error: "Couldn't confirm you're not a bot. Please reload the page and try again.", ...meta },
         403
       );
     }
   }
 
   try {
-    const result = await subscribe(email, EO_LIST_ID, INTERESTS[interest]);
-    return respond(wantsHtml, { ...result.body, interest }, result.status);
+    const result = await subscribe(email, EO_LIST_ID, {
+      interests: interests.map((name) => INTERESTS[name]),
+      sourceTag: source?.tag,
+      name: submission.name,
+    });
+    return respond(wantsHtml, { ...result.body, ...meta }, result.status);
   } catch (err) {
     console.error("subscribe: unexpected failure", err);
-    return respond(wantsHtml, { error: "Something went wrong. Please try again." }, 502);
+    return respond(wantsHtml, { error: "Something went wrong. Please try again.", ...meta }, 502);
   }
 };
 
-async function subscribe(email, listId, { tag, pendingTag }) {
+/**
+ * The tags to apply, as EmailOctopus wants them (name -> true). A tag with a
+ * pendingTag (the Quick Start) gets the placeholder while the contact is
+ * pending; everything else goes on as-is.
+ */
+function tagsFor(interests, sourceTag, isPending) {
+  const tags = {};
+  for (const { tag, pendingTag } of interests) {
+    tags[isPending && pendingTag ? pendingTag : tag] = true;
+  }
+  if (sourceTag) tags[sourceTag] = true;
+  return tags;
+}
+
+async function subscribe(email, listId, { interests, sourceTag, name }) {
   const contactId = createHash("md5").update(email).digest("hex");
   const existing = await eo(`/lists/${encodeURIComponent(listId)}/contacts/${contactId}`);
 
@@ -147,8 +207,9 @@ async function subscribe(email, listId, { tag, pendingTag }) {
       };
     }
 
-    // Already on the list: add a tag and say nothing about status, so their
-    // existing subscribed/pending state is left exactly as it was.
+    // Already on the list: add the tags and say nothing about status, so their
+    // existing subscribed/pending state is left exactly as it was. Their name
+    // isn't touched either: what's on file already wins over a new form.
     //
     // Someone still awaiting confirmation gets the placeholder - tagging them
     // for real here would spend the automation's trigger while they cannot
@@ -156,7 +217,7 @@ async function subscribe(email, listId, { tag, pendingTag }) {
     const isPending = statusOf(existing.payload) === "pending";
     const tagged = await eo(`/lists/${encodeURIComponent(listId)}/contacts/${contactId}`, {
       method: "PUT",
-      body: { tags: { [isPending && pendingTag ? pendingTag : tag]: true } },
+      body: { tags: tagsFor(interests, sourceTag, isPending) },
     });
     if (!tagged.ok) return upstreamFailure("tagging an existing contact", tagged);
 
@@ -172,8 +233,9 @@ async function subscribe(email, listId, { tag, pendingTag }) {
         // Placeholder while pending; the webhook swaps it for TAG on
         // confirmation. With double opt-in off they are subscribed straight
         // away, so the real tag can go on now and the automation fires.
-        tags: { [pending && pendingTag ? pendingTag : tag]: true },
+        tags: tagsFor(interests, sourceTag, pending),
         status: pending ? "pending" : "subscribed",
+        ...(name ? { fields: { [NAME_FIELD]: name } } : {}),
       },
     });
     if (!created.ok) return upstreamFailure("creating a contact", created);
@@ -275,7 +337,9 @@ async function readSubmission(req) {
         encoding: "json",
         email: normalise(body?.email),
         company: normalise(body?.company),
-        interest: normalise(body?.interest),
+        interests: interestList(Array.isArray(body?.interests) ? body.interests : [body?.interest]),
+        source: normalise(body?.source),
+        name: cleanName(body?.name),
         // Not normalise()d: the token is case-sensitive.
         turnstile: typeof body?.turnstile === "string" ? body.turnstile.trim() : "",
       };
@@ -287,7 +351,10 @@ async function readSubmission(req) {
         encoding: "form",
         email: normalise(form.get("email")),
         company: normalise(form.get("company")),
-        interest: normalise(form.get("interest")),
+        // Checkboxes send one `interest` per ticked box.
+        interests: interestList(form.getAll("interest")),
+        source: normalise(form.get("source")),
+        name: cleanName(form.get("name")),
         // Turnstile names its hidden input; case-sensitive, so not normalise()d.
         turnstile: String(form.get("cf-turnstile-response") || "").trim(),
       };
@@ -302,6 +369,19 @@ async function readSubmission(req) {
 
 function normalise(value) {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+/** Interest names, normalised, blanks dropped. At most a handful exist, so a
+ *  longer list is junk and gets cut short (and then fails validation). */
+function interestList(values) {
+  return values.slice(0, 10).map(normalise).filter(Boolean);
+}
+
+/** A person's name as typed: trimmed, control characters and runs of spaces
+ *  removed, and capped well under anything EmailOctopus would refuse. */
+function cleanName(value) {
+  if (typeof value !== "string") return "";
+  return value.replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 100);
 }
 
 function isEmailAddress(value) {
@@ -322,7 +402,15 @@ function json(body, status = 200) {
 /** No-JS fallback: a plain confirmation page rather than a screenful of JSON. */
 function html(body, status = 200) {
   const message = body.error || body.message || messageFor(body);
-  const heading = body.interest === "release" ? "Final Light" : "Final Light Quick Start";
+  const source = SOURCES[body.source];
+  const heading = source
+    ? source.heading
+    : body.interest === "release"
+      ? "Final Light"
+      : "Final Light Quick Start";
+  const backLink = source
+    ? `<a href="${source.page}">Back</a>`
+    : `<a href="${SIGNUP_PAGE}">Back to Final Light</a>`;
   const page = `<!doctype html>
 <html lang="en">
 <head>
@@ -339,7 +427,7 @@ function html(body, status = 200) {
 <main>
 <h1>${heading}</h1>
 <p>${escapeHtml(message)}</p>
-<p><a href="${SIGNUP_PAGE}">Back to Final Light</a></p>
+<p>${backLink}</p>
 </main>
 </body>
 </html>`;
@@ -352,6 +440,21 @@ function html(body, status = 200) {
 
 function messageFor(body) {
   if (!body.ok) return "Something went wrong. Please try again.";
+  if (SOURCES[body.source]) {
+    const interests = body.interests || [];
+    const quickstart = interests.includes("quickstart");
+    const draw = interests.includes("draw")
+      ? "You're entered in the draw for the Final Light Digital Bundle. I'll email the winner after the bazaar. "
+      : "";
+    if (body.pending) {
+      return draw + (quickstart
+        ? "Check your inbox for a confirmation email. The Quick Start follows once you've confirmed."
+        : "Check your inbox for a confirmation email to finish signing up.");
+    }
+    return draw + (quickstart
+      ? "The Quick Start is on its way."
+      : "You're on the list. Thanks for stopping by!");
+  }
   if (body.interest === "release") {
     if (body.pending) {
       return "Almost there - check your inbox for a confirmation email. Once you've confirmed, you'll hear from me when Final Light goes on sale.";

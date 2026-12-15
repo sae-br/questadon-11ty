@@ -167,6 +167,20 @@ module.exports = function(eleventyConfig) {
     return generateHTML(metadata, { alt, sizes, loading: "lazy", decoding: "async" });
   });
 
+  // ✅ Small image: a logo or icon shown at a fixed CSS width, made at 1x and
+  //    2x only. The `image` shortcode's smallest size is 450px, which is
+  //    several times too heavy for a 150px logo on a phone on venue wifi.
+  //    Loaded eagerly: it's meant for the top of a page.
+  eleventyConfig.addShortcode("smallImage", async function(src, alt, cssWidth) {
+    const metadata = await Image(src, {
+      widths: [cssWidth, cssWidth * 2],
+      formats: ["webp", "png"],
+      outputDir: "./_site/img/",
+      urlPath: "/img/",
+    });
+    return generateHTML(metadata, { alt, sizes: `${cssWidth}px`, decoding: "async" });
+  });
+
   // ✅ Serverless functions live in the repo root alongside content, so keep
   //    Eleventy out of them (input dir is the project root).
   eleventyConfig.ignores.add("netlify/**");
