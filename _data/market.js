@@ -62,11 +62,11 @@ module.exports = {
     blurbHtml: "<em>Advanced Potion Craft: Gather, Brew &amp; Discover Potions in 5E</em> is coming to Kickstarter soon.",
     // true: show the follow button (needs prelaunchUrl).
     // false: hide it and point to the Potions checkbox in the form instead.
-    prelaunchLive: false,
-    prelaunchUrl: "", // TODO(sarah): Kickstarter prelaunch URL
+    prelaunchLive: true,
+    prelaunchUrl: "https://www.kickstarter.com/projects/heysarahbrown/advanced-potion-craft-gather-brew-and-discover-potions-in-5e",
     // Kickstarter's own referral tag, so the visits show up in the
     // campaign's referrer report.
-    kickstarterRef: "questadon-market-2026",
+    kickstarterRef: "d4xx23",
     button: "Follow the prelaunch",
     fallbackHtml: "Want to hear when it launches? Tick <strong><em>Advanced Potion Craft</em> updates</strong> in the form below.",
   },
