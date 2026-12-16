@@ -48,14 +48,6 @@ module.exports = {
     noteHtml: "Buying at the table? Show me your confirmation for a signed <em>Final Light</em> card.",
   },
 
-    // ---- One-shots at Ravenwood -------------------------------------------
-  // Interest only: the link jumps to the one-shot checkbox in the form.
-  oneshot: {
-    heading: "Final Light one-shots at Ravenwood",
-    introHtml: "I’m booking in-person <em>Final Light</em> games at Ravenwood Tabletop.",
-    linkHtml: "Tick <strong>one-shots at Ravenwood</strong> in the form below and I’ll send you the details. No commitment.",
-  },
-
   // ---- Potions book -----------------------------------------------------
   potions: {
     heading: "Advanced Potion Craft",
@@ -69,6 +61,14 @@ module.exports = {
     kickstarterRef: "d4xx23",
     button: "Follow the prelaunch",
     fallbackHtml: "Want to hear when it launches? Tick <strong><em>Advanced Potion Craft</em> updates</strong> in the form below.",
+  },
+
+  // ---- One-shots at Ravenwood -------------------------------------------
+  // Interest only: the link jumps to the one-shot checkbox in the form.
+  oneshot: {
+    heading: "Final Light one-shots at Ravenwood",
+    introHtml: "I am a staff game facilitator at Ravenwood Tabletop, and I’m booking in-person <em>Final Light</em> games soon. (And also running other games, if you want to come play D&D or Daggerheart let's talk!)",
+    linkHtml: "Tick <strong>one-shots at Ravenwood</strong> in the form below and I’ll send you the details. No commitment.",
   },
 
   // ---- Signup form ------------------------------------------------------
