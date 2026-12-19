@@ -65,7 +65,7 @@ GA4's built-in `file_download` event also fires on these clicks. Use `resource_d
 
 ### Holiday Bazaar page
 
-`/market/` sends `market_signup` on a successful signup, with `signup_state`, `interests` (e.g. `quickstart,draw`), `interest_count`, and `interest_draw` / `interest_quickstart` / `interest_potions` / `interest_oneshot` (`yes`/`no`). Its StoryForge and Kickstarter buttons send `market_outbound_click` with `destination`.
+`/market/` sends `market_signup` on a successful signup, with `signup_state`, `interests` (e.g. `quickstart,draw`), `interest_count`, and `interest_draw` / `interest_quickstart` / `interest_potions` (`yes`/`no`). Its StoryForge, Kickstarter and Ravenwood buttons send `market_outbound_click` with `destination`.
 
 ### GA4 setup
 
@@ -74,7 +74,7 @@ Event parameters only show up in reports once they're registered as custom dimen
 - `qr_code`
 - `file_name`
 - `adventure`
-- `interests`, `interest_draw`, `interest_quickstart`, `interest_potions`, `interest_oneshot`, `signup_state`, `destination` (Holiday Bazaar page)
+- `interests`, `interest_draw`, `interest_quickstart`, `interest_potions`, `signup_state`, `destination` (Holiday Bazaar page)
 
 ## Adding a new QR code
 

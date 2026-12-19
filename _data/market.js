@@ -27,7 +27,7 @@ module.exports = {
 
   // Page <title> and the (unlisted) share preview.
   title: "Thanks for stopping by | Questadon",
-  description: "Enter the draw for the Final Light Digital Bundle, get the free Quick Start, and hear about Final Light one-shots at Ravenwood Tabletop.",
+  description: "Enter the draw for the Final Light Digital Bundle, get the free Quick Start, and book a Final Light one-shot at Ravenwood Tabletop.",
 
   // ---- Welcome --------------------------------------------------------
   welcome: {
@@ -64,11 +64,13 @@ module.exports = {
   },
 
   // ---- One-shots at Ravenwood -------------------------------------------
-  // Interest only: the link jumps to the one-shot checkbox in the form.
+  // Booking happens on Ravenwood's own site. Empty url = placeholder.
   oneshot: {
     heading: "Final Light one-shots at Ravenwood",
-    introHtml: "I am a staff game facilitator at Ravenwood Tabletop, and I’m booking in-person <em>Final Light</em> games soon. (And also running other games, if you want to come play D&D or Daggerheart let's talk!)",
-    linkHtml: "Tick <strong>one-shots at Ravenwood</strong> in the form below and I’ll send you the details. No commitment.",
+    introHtml: "I am a staff game facilitator at Ravenwood Tabletop, and you can now book an in-person <em>Final Light</em> one-shot with me. (I’m also running other games, so if you want to come play D&D or Daggerheart, let’s talk!)",
+    detailsHtml: "<strong>3-hour session · $53 per person</strong>",
+    button: "Book a one-shot",
+    url: "https://ravenwoodtabletop.ca/products/final-light-local-anaesthetic",
   },
 
   // ---- Signup form ------------------------------------------------------
@@ -77,12 +79,12 @@ module.exports = {
   //   draw       -> Holiday Bazaar 2026 Draw
   //   quickstart -> Final Light QS (sends the Quick Start automation)
   //   potions    -> Potions Updates
-  //   oneshot    -> Ravenwood One-Shot Interest
   // (The function also knows `release`, Final Light Notify Release, used by
-  // the Final Light page's own form; it's not offered here.)
+  // the Final Light page's own form, and `oneshot`, Ravenwood One-Shot
+  // Interest, from before booking opened; neither is offered here.)
   // Every signup also gets holiday-bazaar-2026. Reorder, relabel, or untick
   // `checked` freely; don't change `interest` or `id` unless you change the
-  // function too (the Potions and one-shot sections link to their ids).
+  // function too (the Potions section can link to its id).
   signup: {
     heading: "Win the Final Light Digital Bundle!",
     introHtml: "Enter the draw and join the Questadon email list. Tick anything else you’d like too.",
@@ -92,12 +94,10 @@ module.exports = {
       { interest: "draw", id: "interest-draw", label: "The draw for the <em>Final Light</em> Digital Bundle", checked: true },
       { interest: "quickstart", id: "interest-quickstart", label: "The free <em>Final Light</em> Quick Start", checked: true },
       { interest: "potions", id: "interest-potions", label: "<em>Advanced Potion Craft</em> (D&amp;D 5E) updates", checked: false },
-      { interest: "oneshot", id: "interest-oneshot", label: "Info about <em>Final Light</em> one-shots at Ravenwood", checked: false },
     ],
     // Under the button. One line each.
     consentHtml: [
       "Signing up adds you to the Questadon mailing list. You can unsubscribe any time.",
-      "Ticking the one-shot box just gets you the details. No commitment.",
       "The draw winner is picked after the event and contacted by email.",
     ],
     // Replaces the form after a successful signup. The script adds a line

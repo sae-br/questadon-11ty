@@ -119,7 +119,7 @@
           interests: interests.join(",") || "none",
           interest_count: interests.length,
         };
-        ["draw", "quickstart", "potions", "oneshot"].forEach(function (name) {
+        ["draw", "quickstart", "potions"].forEach(function (name) {
           params["interest_" + name] = interests.indexOf(name) !== -1 ? "yes" : "no";
         });
         track("market_signup", params);
@@ -159,7 +159,7 @@
     });
   });
 
-  // Outbound clicks (StoryForge, Kickstarter).
+  // Outbound clicks (StoryForge, Kickstarter, Ravenwood).
   document.querySelectorAll("a[data-outbound]").forEach(function (link) {
     link.addEventListener("click", function () {
       track("market_outbound_click", { destination: link.dataset.outbound });

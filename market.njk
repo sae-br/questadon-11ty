@@ -9,8 +9,8 @@ eleventyComputed:
    nav, the sitemap or collections, and noindex.
 
    The welcome comes first; every other section follows the order of the
-   keys in _data/market.js. The Potions and one-shot sections link to their
-   checkboxes in the form.
+   keys in _data/market.js. The Potions section can link to its
+   checkbox in the form.
 
    Almost everyone opens it on a phone, standing up, on venue wifi, so it's a
    standalone page like final-light-quickstart.njk: inline CSS with the site
@@ -300,12 +300,17 @@ eleventyComputed:
       {% endif %}
     </section>
   {% elif key == "oneshot" %}
-    {# One-shots at Ravenwood: interest only, via the form's checkbox. #}
+    {# One-shots at Ravenwood: booked on Ravenwood's site. #}
     <section class="section" id="oneshot" aria-labelledby="oneshot-heading">
       <p class="eyebrow">Come Play</p>
       <h2 id="oneshot-heading">{{ m.oneshot.heading }}</h2>
       <p class="muted">{{ m.oneshot.introHtml | safe }}</p>
-      <p><a href="#interest-oneshot-row" data-flag="interest-oneshot">{{ m.oneshot.linkHtml | safe }}</a></p>
+      <p>{{ m.oneshot.detailsHtml | safe }}</p>
+      {% if m.oneshot.url %}
+        <a class="btn" href="{{ m.oneshot.url }}" data-outbound="ravenwood" target="_blank" rel="noopener">{{ m.oneshot.button }} <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+      {% else %}
+        <p>{{ todo("Ravenwood booking URL") }}</p>
+      {% endif %}
     </section>
   {% elif key == "follow" %}
     {# Follow along #}
