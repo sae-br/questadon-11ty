@@ -1,0 +1,63 @@
+---
+title: Advanced Potion Craft | Questadon
+permalink: /r/potions/index.html
+eleventyExcludeFromCollections: true
+---
+{# The short URL printed as the Advanced Potion Craft QR code. Printed copies
+   can never change, so this is the stable address: to send scans somewhere
+   new, change `destination` below.
+
+   Same approach as discord-fl.njk: count the scan in GA4, then forward. The
+   link and Kickstarter's referral tag come from `potions` in _data/market.js,
+   so this code and the market page button always use the same referral link. #}
+{% set destination = market.potions.prelaunchUrl + "?ref=" + market.potions.kickstarterRef %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ title }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico">
+  <noscript>
+    <meta http-equiv="refresh" content="0;url={{ destination }}">
+  </noscript>
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #08100a;
+      color: #f0f0df;
+      text-align: center;
+    }
+    a { color: #f0f0df; }
+  </style>
+</head>
+<body>
+  <div>
+    <p>Taking you to Advanced Potion Craft on Kickstarter&hellip;</p>
+    <p><a href="{{ destination }}">Continue to Kickstarter</a></p>
+  </div>
+
+  {% set gaBeacon = true %}
+  {% include "analytics.njk" %}
+  <script>
+    var destination = "{{ destination | safe }}";
+    var redirected = false;
+    function goToKickstarter() {
+      if (redirected) return;
+      redirected = true;
+      window.location.replace(destination);
+    }
+
+    {# qr_code tells this scan apart from the other printed codes. #}
+    gtag('event', 'qr_code_scan', { qr_code: 'potions' });
+
+    setTimeout(goToKickstarter, 500);
+  </script>
+</body>
+</html>

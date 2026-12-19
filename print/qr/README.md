@@ -18,6 +18,7 @@ Each short URL page logs a GA4 event, then forwards the visitor after half a sec
 | `adventure-terminal-qr` | `https://questadon.com/r/779sewx5mr/` | `/final-light/adventures/terminal-779sewx5mr/` | *Terminal Departure* zine | [`_data/adventures.js`](../../_data/adventures.js) |
 | `adventure-home-qr` | `https://questadon.com/r/cuhrfghfnq/` | `/final-light/adventures/home-cuhrfghfnq/` | *No Place Like Home* zine | [`_data/adventures.js`](../../_data/adventures.js) |
 | `market-holiday-bazaar-qr` | `https://questadon.com/r/market/` | `/market/` (temporary, unlisted) | Table cards, TTRPG Holiday Bazaar at Ravenwood, Dec 19 2026 | [`market-qr.njk`](../../market-qr.njk); page content in [`_data/market.js`](../../_data/market.js) |
+| `potions-kickstarter-qr` | `https://questadon.com/r/potions/` | *Advanced Potion Craft* on Kickstarter, with the `d4xx23` referral tag | Not printed yet | [`potions-qr.njk`](../../potions-qr.njk); link and referral tag in [`_data/market.js`](../../_data/market.js) |
 
 The adventure short URLs come from [`adventure-qr.njk`](../../adventure-qr.njk) and the pages from [`adventure-resources.njk`](../../adventure-resources.njk), one of each per entry in `_data/adventures.js`. The random codes in those URLs are printed, so never change them once a zine has gone to print.
 
@@ -49,6 +50,7 @@ Every short URL page sends a `qr_code_scan` event. Tell the codes apart with the
 | Discord | `discord-fl` | none (Discord ignores them, so the event is the only record) |
 | Adventures | `adventure-maid`, `adventure-walls`, `adventure-terminal`, `adventure-home` | `utm_source=adventure&utm_medium=qr&utm_campaign=<label>` |
 | Holiday Bazaar cards | `holiday-bazaar-2026` | `utm_source=holiday-bazaar&utm_medium=qr&utm_campaign=market-2026` |
+| Potions Kickstarter | `potions` | none (uses Kickstarter's `ref=d4xx23` tag) |
 
 ### Downloads
 
