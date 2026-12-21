@@ -44,54 +44,77 @@ const video = {
   title: "Final Light: Local Anaesthetic actual play",
 };
 
-// Zine covers are optional: set `cover` to an image path and the card shows it.
+// Everything is sold on StoryForge. Paste plain product URLs here: `store()`
+// adds the tracking tags, so StoryForge's referrer report and GA4 can tell
+// this page's clicks apart from the market page's (_data/market.js), and
+// `utm_content` says which part of the page the click came from.
+// Prices and formats live on StoryForge only: never copy them here, or the
+// two will drift.
+const storyforge = {
+  shopUrl: "https://www.storyforgerpg.com/shop/sarahbrown",
+  utm: "utm_source=questadon&utm_medium=referral&utm_campaign=final-light-page",
+};
+
+function store(url, placement) {
+  return `${url}${url.includes("?") ? "&" : "?"}${storyforge.utm}&utm_content=${placement}`;
+}
+
+// The adventure cards. No covers: the page shows all four in one image just
+// above them. `url` is the adventure's own StoryForge page, linked from its
+// card.
 const adventures = [
   {
     title: "Maid of the Mist",
     place: "Niagara Falls, Canada",
     blurb: "Winter is coming, and the hydro grid the settlement’s medical centre relies on has gone down. What went wrong? You’ll have to travel to New Falls to find out—and you’ll find far more than you bargained for.",
-    cover: "",
+    url: "https://www.storyforgerpg.com/shop/sarahbrown/maid-of-the-mist-a-final-light-adventure",
   },
   {
     title: "No Place Like Home",
     place: "Jasper National Park, Canada",
     blurb: "Far from the cities, far from the people, there might be somewhere safe. But deep in the Rockies the world has changed too. Will you find what you’re looking for—or will something else find you?",
-    cover: "",
+    url: "https://www.storyforgerpg.com/shop/sarahbrown/no-place-like-home-a-final-light-adventure",
   },
   {
     title: "Terminal Departure",
     place: "Kansas City, United States",
     blurb: "A mid-America transportation hub is now the front line of a faction war. Precious cargo came in on the train. Now it’s a race to survive, through the dead and the living.",
-    cover: "",
+    url: "https://www.storyforgerpg.com/shop/sarahbrown/terminal-departure-a-final-light-adventure",
   },
   {
     title: "The Walls Around Us",
     place: "Castillo de Ponferrada, Spain",
     blurb: "An old Templar castle, and the faction that turned it into the last safe place for miles. Getting inside requires rigorous search and vetting... but that might be the easy part. These walls keep a lot of things in.",
-    cover: "",
+    url: "https://www.storyforgerpg.com/shop/sarahbrown/the-walls-around-us-a-final-light-adventure",
   },
-];
+].map((adventure) => ({ ...adventure, buyUrl: store(adventure.url, "adventure-card") }));
 
-// The buy table: the Core Book, then each adventure by name, in the same
-// order as the adventure cards. A product with no price shows "Coming soon";
-// once `url` is set, the product name links to where it's sold.
-// TODO(sarah): prices for all five products.
-// TODO(sarah): buy URLs for all five products.
-// TODO(sarah): "Start here" recommendation above the buy table.
+// The "Get Final Light" choices, in page order. `featured` marks the one to
+// start with. `id` is the GA4 outbound-click label.
 const products = [
   {
-    name: "Final Light Core Book",
-    html: "PDF or A4 hardback",
-    price: "",
-    url: "",
+    id: "complete-collection",
+    featured: true,
+    kicker: "Start here",
+    name: "The Complete Collection",
+    html: "The Core Book and all four adventures, plus VTT tokens and assets you can only get in this bundle. Digital, or with the hardcover and printed zines.",
+    url: "https://www.storyforgerpg.com/shop/sarahbrown/final-light-complete-collection",
   },
-  ...adventures.map((adventure) => ({
-    name: `${adventure.title}: A Final Light Adventure`,
-    html: "PDF or printed zine",
-    price: "",
-    url: "",
-  })),
-];
+  {
+    id: "core-book",
+    kicker: "Just the game",
+    name: "The Core Book",
+    html: "The complete rules, Personal Stakes, the Epic Items Compendium, the Game Master Guide, and a single-session adventure to learn the game. PDF or hardcover.",
+    url: "https://www.storyforgerpg.com/shop/sarahbrown/final-light-core-book",
+  },
+  {
+    id: "adventure-collection",
+    kicker: "Already have the Core Book?",
+    name: "The Adventure Collection",
+    html: "All four adventures, ready to run, as PDFs or printed zines. Needs the Core Book.",
+    url: "https://www.storyforgerpg.com/shop/sarahbrown/final-light-adventure-collection",
+  },
+].map((product) => ({ ...product, buyUrl: store(product.url, "buy-section") }));
 
 // One source for the visible FAQ and its FAQPage JSON-LD, so they can't drift.
 const faq = [
@@ -129,8 +152,8 @@ const faq = [
   },
 ];
 
-// Structured data. Product has no `offers` until real prices exist - never
-// emit placeholder prices. The image matches the page's social share image
+// Structured data. Product has no `offers`: prices live only on StoryForge,
+// and offers copied here would go stale. The image matches the page's social share image
 // (`image` in projects/final-light-ttrpg.md front matter).
 const productImage = "/assets/post-images/final-light/final-light-core-book-quote.jpg";
 
@@ -161,4 +184,4 @@ const jsonLd = {
   ],
 };
 
-module.exports = { spreads, video, adventures, products, faq, jsonLd };
+module.exports = { spreads, video, storyforge, adventures, products, faq, jsonLd };

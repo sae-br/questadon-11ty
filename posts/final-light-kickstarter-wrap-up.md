@@ -7,6 +7,8 @@ layout: post.njk
 
 {% image "./assets/post-images/final-light/final-light-on-kickstarter-funded.jpg", "Final Light funded on Kickstarter" %}
 
+**Update:** Final Light is now on sale at StoryForge. [See the ways to get it](/projects/final-light-ttrpg/#get-final-light).
+
 When I wrote about [Final Light going into prelaunch](/posts/final-light-is-on-Kickstarter/) back in July, I really didn't know what to expect. I'd never run a Kickstarter before.
 
 It funded in **one minute**.

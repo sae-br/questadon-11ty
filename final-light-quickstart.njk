@@ -88,6 +88,14 @@ gmUrl: /downloads/final-light-quick-start-gm.pdf
       opacity: 0.85;
     }
 
+    /* After the downloads: the next step, for anyone who's already sold. */
+    .gate__next {
+      margin: 2.5rem 0 0;
+      opacity: 0.85;
+    }
+
+    .gate__next a { color: var(--color-text); font-weight: 600; }
+
     .gate__files {
       display: flex;
       flex-direction: column;
@@ -148,6 +156,12 @@ gmUrl: /downloads/final-light-quick-start-gm.pdf
         <span class="gate__size">PDF, {{ gmUrl | fileSize }}</span>
       </a>
     </div>
+    {% for product in finalLight.products %}{% if product.featured %}
+    <p class="gate__next">
+      Ready for the full game?
+      <a href="{{ product.url }}?{{ finalLight.storyforge.utm }}&amp;utm_content=quickstart-download" data-outbound="{{ product.id }}">Get the {{ product.name | replace("The ", "") }} on StoryForge &rarr;</a>
+    </p>
+    {% endif %}{% endfor %}
     <a class="gate__back" href="/projects/final-light-ttrpg/">&larr; Back to Final Light</a>
   </div>
 
@@ -162,6 +176,16 @@ gmUrl: /downloads/final-light-quick-start-gm.pdf
       link.addEventListener('click', function() {
         gtag('event', 'quickstart_download', {
           file_name: link.dataset.file.split('/').pop()
+        });
+      });
+    });
+
+    {# Same event as the Final Light page's buy links (product-page.njk). #}
+    document.querySelectorAll('a[data-outbound]').forEach(function(link) {
+      link.addEventListener('click', function() {
+        gtag('event', 'storyforge_outbound_click', {
+          product: link.dataset.outbound,
+          placement: 'quickstart-download'
         });
       });
     });

@@ -630,8 +630,6 @@ main.main--reading > * {
 
 .eyebrow,
 .pull-quote figcaption,
-.product-buy thead th,
-.product-buy td::before,
 .product-steps li::before {
   margin: 0;
   font-size: 0.72rem;
@@ -2302,17 +2300,6 @@ h2 + .product-art { margin-top: 0.5rem; }
   flex-direction: column;
 }
 
-.product-card__media {
-  order: -2;
-  margin: calc(-1 * var(--box-pad)) calc(-1 * var(--box-pad)) 1.5rem;
-}
-
-.product-card__media img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 .product-card__kicker {
   order: -1;
   margin: 0 0 0.5rem;
@@ -2326,71 +2313,88 @@ h2 + .product-art { margin-top: 0.5rem; }
   color: var(--p-muted);
 }
 
-/* ---------- Buy table ---------- */
+/* ---------- Buy options ----------
+   The featured option spans the row; the rest sit two up. Each option is
+   also a .box, with its button pinned to the bottom so they line up. */
 
 .product-buy {
-  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
   margin: var(--p-gap-block) 0 0;
-  border-collapse: collapse;
-  font-size: var(--p-size-sm);
 }
 
-.product-buy th,
-.product-buy td {
-  padding: 1.1rem 1rem 1.1rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--p-line);
-  background: none;
-  text-align: left;
-  vertical-align: top;
-  line-height: 1.5;
+.product-buy__option {
+  --box-pad: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
-/* Header type is the shared eyebrow */
-.product-buy thead th {
-  padding-top: 0;
-  padding-bottom: 0.75rem;
+.product-buy__option.is-featured {
+  grid-column: 1 / -1;
+  --box-border: var(--p-accent);
 }
 
-.product-buy td { color: var(--p-muted); }
+.product-buy__kicker { margin: 0 0 0.5rem; }
+.is-featured .product-buy__kicker { --eyebrow-color: var(--p-accent); }
 
 .product-buy__name {
-  font-weight: 600;
-  color: var(--p-text);
-}
-
-/* The product is what people scan for: give it the room. */
-.product-buy thead .product-buy__name { width: 55%; }
-.product-buy tbody .product-buy__name { font-size: 1.1rem; }
-
-.product-buy .product-buy__price {
-  padding-right: 0;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.product-buy__soon {
-  font-style: italic;
-  color: var(--p-faint);
-}
-
-/* ---------- Email signup and "Notify me" box ---------- */
-
-.product .fl-signup { margin: 1.5rem 0 0; }
-
-/* Under the buy table; also a .box */
-.product-notify { margin-top: var(--p-gap-feature); }
-
-.product-notify__title {
-  margin: 0 0 0.75rem;
+  margin: 0;
   font-size: var(--p-size-lg);
 }
 
-.product-notify__text {
-  margin: 0;
-  line-height: 1.6;
+.product-buy__text {
+  margin: 0.75rem 0 1.5rem;
+  max-width: 34rem;
+  font-size: var(--p-size-sm);
+  line-height: 1.65;
   color: var(--p-muted);
 }
+
+.product-buy__btn { margin-top: auto; }
+
+/* The adventure cards' own buy link, at the foot of each card. Titles are
+   long, so let it wrap. */
+.product-card__buy {
+  display: block;  /* not flex: the <em> title must flow as text */
+  margin-top: auto;
+  padding-top: 1.25rem;
+  white-space: normal;
+}
+
+.product-card__buy span[aria-hidden] { display: inline-block; }
+
+/* "Sold on StoryForge", under the options */
+.product-store {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.product-store__logo { flex-shrink: 0; line-height: 0; }
+
+.product-store__logo img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+}
+
+.product-store__text {
+  margin: 0;
+  max-width: 34rem;
+  font-size: var(--p-size-xs);
+  line-height: 1.55;
+  color: var(--p-muted);
+}
+
+.product-store__text strong { color: var(--p-text); }
+
+/* ---------- Email signup ---------- */
+
+.product .fl-signup { margin: 1.5rem 0 0; }
 
 /* ---------- FAQ ---------- */
 
@@ -2490,42 +2494,5 @@ h2 + .product-art { margin-top: 0.5rem; }
   .product-steps,
   .product-cards { grid-template-columns: 1fr; }
 
-  /* Buy table: one block per product, labelled from data-label */
-  .product-buy,
-  .product-buy tbody,
-  .product-buy tr,
-  .product-buy th,
-  .product-buy td {
-    display: block;
-    width: 100%;
-  }
-
-  .product-buy thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
-
-  .product-buy tr {
-    padding: 1.25rem 0;
-    border-bottom: 1px solid var(--p-line);
-  }
-
-  .product-buy tbody tr:first-child { border-top: 1px solid var(--p-line); }
-
-  .product-buy th,
-  .product-buy td,
-  .product-buy .product-buy__price {
-    padding: 0.3rem 0;
-    border: 0;
-    text-align: left;
-  }
-
-  /* The label; its type is the shared eyebrow */
-  .product-buy td::before {
-    content: attr(data-label);
-    display: block;
-  }
+  .product-buy { grid-template-columns: 1fr; }
 }

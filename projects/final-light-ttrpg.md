@@ -193,15 +193,19 @@ toc:
   <div class="product-cards">
     {% for adventure in finalLight.adventures %}
     <article class="product-card box">
-      {% if adventure.cover %}
-      <div class="product-card__media">{% image adventure.cover, adventure.title + " cover", "(max-width: 640px) 100vw, 360px" %}</div>
-      {% endif %}
       <h3 class="product-card__title">{{ adventure.title }}</h3>
       <p class="product-card__kicker eyebrow">{{ adventure.place }}</p>
       <p class="product-card__text">{{ adventure.blurb }}</p>
+      {# A new tab here, so readers keep their place in the pitch. The buy
+         buttons further down open in this tab: by then they're done reading. #}
+      {% if adventure.url %}
+      <a class="product-card__buy link-arrow" href="{{ adventure.buyUrl }}" target="_blank" rel="noopener" data-outbound="{{ adventure.title | slugify }}">Get <em>{{ adventure.title }}</em> on StoryForge <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+      {% endif %}
     </article>
     {% endfor %}
   </div>
+
+  <p class="product-small">Each adventure needs the <a href="#get-final-light">Core Book</a> to play.</p>
 </section>
 
 {# ---------- Get Final Light ---------- #}
@@ -213,36 +217,25 @@ toc:
     <figcaption>—Alec</figcaption>
   </figure>
 
-  {# Rows come from finalLight.products. A product with no price reads "Coming
-     soon"; one with a url links its name there. Below 640px each row becomes a
-     card, labelled from each cell's data-label. #}
-  <table class="product-buy">
-    <thead>
-      <tr>
-        <th scope="col" class="product-buy__name">Product</th>
-        <th scope="col">What you get</th>
-        <th scope="col" class="product-buy__price">Price</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for product in finalLight.products %}
-      <tr>
-        <th scope="row" class="product-buy__name">{% if product.url %}<a href="{{ product.url }}">{{ product.name }}</a>{% else %}{{ product.name }}{% endif %}</th>
-        <td data-label="What you get">{{ product.html | safe }}</td>
-        <td data-label="Price" class="product-buy__price">{% if product.price %}{{ product.price }}{% else %}<span class="product-buy__soon">Coming soon</span>{% endif %}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  {# Three ways in, from finalLight.products. The page sells the game;
+     StoryForge sells the formats, so no prices here. These open in the same
+     tab (the adventure cards above open a new one). #}
+  <div class="product-buy">
+    {% for product in finalLight.products %}
+    <article class="product-buy__option box{% if product.featured %} is-featured{% endif %}">
+      <p class="product-buy__kicker eyebrow">{{ product.kicker }}</p>
+      <h3 class="product-buy__name">{{ product.name }}</h3>
+      <p class="product-buy__text">{{ product.html | safe }}</p>
+      <a class="btn{% if not product.featured %} btn--ghost{% endif %} product-buy__btn" href="{{ product.buyUrl }}" data-outbound="{{ product.id }}">See it on StoryForge <span aria-hidden="true">→</span></a>
+    </article>
+    {% endfor %}
+  </div>
 
-  {# Release notifications: tags signups "Final Light Notify Release" in
-     EmailOctopus (see _includes/release-signup.njk), so the launch email can
-     go to exactly these people. #}
-  <div class="product-notify box">
-    <h3 class="product-notify__title">Get notified when Final Light goes on sale</h3>
-    <p class="product-notify__text">The Core Book and adventures aren’t for sale just yet. Leave your email and I’ll let you know as soon as they are.</p>
-    {% include "release-signup.njk" %}
-    <p class="product-small">You’ll also join the Questadon email list for occasional updates. Unsubscribe anytime.</p>
+  {# StoryForge is new to most readers: say where the buttons go, and why
+     that's fine. #}
+  <div class="product-store">
+    <a class="product-store__logo" href="{{ finalLight.storyforge.shopUrl }}?{{ finalLight.storyforge.utm }}&amp;utm_content=store-logo" data-outbound="storyforge-shop">{% smallImage "./assets/storyforge-logo.jpg", "StoryForge", 64 %}</a>
+    <p class="product-store__text"><strong>Sold on StoryForge,</strong> an online store for tabletop RPGs. Choose PDF or print there. Digital copies are yours to download right away.</p>
   </div>
 </section>
 
